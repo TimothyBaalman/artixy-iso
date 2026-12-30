@@ -243,9 +243,9 @@ network for the package downloads and takes 10 to 30 minutes.
 
 - **XLibre**: Artix stopped packaging XLibre on 2026-08-27 and removed it from
   its repos. The i3 desktop therefore uses XLibre's own repo
-  (`[xlibre-stable]`, packages.xlibre.net), which Artix says must sit above
+  (`[xlibre-stable]`, github.com/xlibre-artix), which Artix says must sit above
   `[world]` in `pacman.conf`. The repo block and its signing key (fingerprint
-  `0C92 3130 01CF CA27 627B 9098 B97F 7C61 3F35 9424`) ship in
+  `AEF4 CED4 26F7 0F79 42FC B3D5 2AFF CD7B 42AD D2E7`) ship in
   `/usr/share/artixy/` for the installer to use.
 - **Not packaged by Artix**, so left out: `sof-firmware` (some newer laptop
   sound cards need it; it is in Arch's `extra`), `xss-lock` (i3 locks with
