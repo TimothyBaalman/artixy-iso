@@ -1,0 +1,44 @@
+#!/bin/bash
+# First-boot setup of the home server, run by the runit service of the same
+# name. It waits for the home-server folder, Docker and the network, makes
+# the passwords (setup.sh) and starts the containers. Docker restarts them on
+# every later boot, so this then has nothing left to do and stops.
+
+set -uo pipefail
+
+. "${HOME_SERVER_CONF:-/etc/artixy/home-server.conf}"
+state=${HOME_SERVER_STATE:-/var/lib/artixy}
+home=$(getent passwd "$HOME_SERVER_USER" | cut -d: -f6)
+dir=$home/home-server
+
+# Take this service down; a plain exit makes runit start it again.
+stop() { sv down artixy-home-server; exit 0; }
+as_user() { chpst -u "$HOME_SERVER_USER:$HOME_SERVER_USER:docker" env HOME="$home" "$@"; }
+
+[[ -e $state/home-server-done ]] && stop
+
+if [[ ! -f $dir/docker-compose.yml || ! -f $dir/setup.sh ]]; then
+    echo "waiting for the home-server folder at $dir"
+    sleep 30
+    exit 1
+fi
+if ! docker info >/dev/null 2>&1; then
+    echo "waiting for Docker"
+    sleep 5
+    exit 1
+fi
+
+cd "$dir" || exit 1
+if [[ ! -f .env ]]; then
+    as_user cp .env.example .env
+    as_user sed -i "s|^TZ=.*|TZ=$HOME_SERVER_TZ|" .env
+fi
+if as_user bash setup.sh && as_user docker compose up -d; then
+    mkdir -p "$state"
+    touch "$state/home-server-done"
+    echo "the home server is running"
+    stop
+fi
+echo "setup did not finish; trying again in 30 seconds"
+sleep 30
+exit 1

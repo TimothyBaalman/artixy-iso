@@ -42,7 +42,7 @@ livefs:
   packages:
     - artix-grub-live
     - artools-base
-    - broadcom-wl
+    - broadcom-wl-dkms
     - curl
     - git
     - gptfdisk

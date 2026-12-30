@@ -15,7 +15,8 @@
 #   username=  password= (required with --auto)
 #   disk=                the only disk, if there is just one
 #   encrypt=no           yes for LUKS2; luks_password= defaults to password
-#   desktop=hyprland     or i3 (on XLibre)
+#   desktop=hyprland     or i3 (on XLibre), or homeserver (no desktop: Docker,
+#                        sshd and the home-server folder)
 #   extra_wms=           comma list: openbox,fluxbox,xfwm4
 #   apps=neovim          comma list of ids from ask/70-apps.sh: neovim,code,
 #                        python,cpp,platformio,flutter,docker,dolphin,...
@@ -46,7 +47,7 @@ for f in /usr/local/lib/artixy/installer/{ask,install}/*.sh; do
 done
 
 ASK_STEPS=(network keyboard locale user disk desktop apps ai confirm)
-INSTALL_STEPS=(disk base system xlibre packages user aur editor_config devtools ai boot services)
+INSTALL_STEPS=(disk base system xlibre packages user aur editor_config devtools ai homeserver boot services)
 
 banner() {
     gum style --border rounded --padding "1 3" --margin 1 --border-foreground 212 \
@@ -97,7 +98,11 @@ finish() {
         printf '  - %s\n' "${NOTES[@]}"
         printf '%s\n' "${NOTES[@]}" > "$t/home/${CFG[username]}/ARTIXY-NEXT-STEPS.txt"
     fi
-    info "Log in as ${CFG[username]} on tty1 to start ${CFG[desktop]}."
+    if is_server; then
+        info "Log in with: ssh ${CFG[username]}@${CFG[hostname]}.local"
+    else
+        info "Log in as ${CFG[username]} on tty1 to start ${CFG[desktop]}."
+    fi
     echo "ARTIXY-INSTALL-OK"
     cp "$LOG" "$t/var/log/artixy-install.log"
     sync

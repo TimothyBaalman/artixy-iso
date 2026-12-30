@@ -107,6 +107,11 @@ jobs:
             encrypt: "yes"
             apps: neovim,platformio,flutter,virtualbox,dolphin,ghostty
             extra: ai=full ai_tools=claude-code,odysseus ai_providers=claude,ollama
+          - desktop: homeserver
+            firmware: uefi
+            encrypt: "no"
+            apps: docker
+            extra: timezone=America/Chicago
     steps:
       - uses: actions/checkout@v4
       - name: Enable KVM

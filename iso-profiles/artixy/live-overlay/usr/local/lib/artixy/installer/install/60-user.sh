@@ -18,6 +18,13 @@ install_user() {
     echo '%wheel ALL=(ALL:ALL) ALL' > "$t/etc/sudoers.d/10-wheel"
     chmod 440 "$t/etc/sudoers.d/10-wheel"
 
+    if is_server; then
+        cp "$ARTIXY_SHARE/config/home/.bashrc" "$home/"
+        echo '[[ -f ~/.bashrc ]] && . ~/.bashrc' > "$home/.bash_profile"
+        in_target chown -R "$u:$u" "/home/$u"
+        return 0
+    fi
+
     install -Dm755 "$ARTIXY_SHARE/bin/artixy-session" "$t/usr/local/bin/artixy-session"
     install -Dm755 "$ARTIXY_SHARE/bin/artixy-autostart" "$t/usr/local/bin/artixy-autostart"
 

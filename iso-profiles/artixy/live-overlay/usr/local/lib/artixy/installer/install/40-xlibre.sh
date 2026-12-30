@@ -8,10 +8,10 @@ install_xlibre() {
     header "Adding the XLibre repo"
 
     # not /tmp: artix-chroot mounts a fresh tmpfs there
-    cp "$ARTIXY_SHARE/keys/xlibre-archlinux.asc" "$t/root/"
-    in_target pacman-key --add /root/xlibre-archlinux.asc
-    in_target pacman-key --lsign-key 0C92313001CFCA27627B9098B97F7C613F359424
-    rm -f "$t/root/xlibre-archlinux.asc"
+    cp "$ARTIXY_SHARE/keys/xlibre-artixlinux.asc" "$t/root/"
+    in_target pacman-key --add /root/xlibre-artixlinux.asc
+    in_target pacman-key --lsign-key AEF4CED426F70F7942FCB3D52AFFCD7B42ADD2E7
+    rm -f "$t/root/xlibre-artixlinux.asc"
 
     if ! grep -q '^\[xlibre-stable\]' "$t/etc/pacman.conf"; then
         conf=$(grep -v '^#' "$ARTIXY_SHARE/pacman/xlibre-stable.conf" | grep -v '^$')

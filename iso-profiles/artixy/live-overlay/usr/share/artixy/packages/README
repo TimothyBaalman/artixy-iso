@@ -5,6 +5,7 @@ read like "networkmanager-%init%".
 base.txt            always installed by basestrap
 desktop.txt         every desktop
 wm/<name>.txt       one per window manager (hyprland, i3, openbox, ...)
+server.txt          desktop=homeserver, in place of desktop.txt
 x11.txt             added when any X11 window manager is picked
 ai.txt              added for ai=some or ai=full
 apps/<name>.txt     the optional apps checklist
