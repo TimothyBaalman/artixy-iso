@@ -1,0 +1,7 @@
+# Installed in place of desktop.txt for desktop=homeserver. Docker comes from
+# apps/docker.txt.
+openssh-%init%
+chrony
+chrony-%init%
+python
+smartmontools

@@ -48,7 +48,8 @@ opens. **Install Artixy** asks, in order:
 2. keyboard layout, time zone, language
 3. username, password, computer name
 4. disk (erased) and whether to encrypt it with LUKS2
-5. desktop: Hyprland, or i3 on XLibre, plus optional Openbox, Fluxbox, xfwm4
+5. desktop: Hyprland, or i3 on XLibre, plus optional Openbox, Fluxbox, xfwm4;
+   or a [home server](#home-server) with no desktop, which skips steps 6 and 7
 6. editors, dev tools and apps (all optional):
    - editors: Neovim with LazyVim, Code - OSS, VSCodium, Visual Studio Code
    - dev tools: Python tools (pip, pipx), C/C++ extras (clang, lldb, cmake,
@@ -151,6 +152,27 @@ sandbox more folders, `command claude` skips the sandbox for one run, and
 `command claude update` updates Claude Code (its folder is read only inside
 the sandbox). `artixy-sandbox` works for any command.
 
+### Home server
+
+`desktop=homeserver` installs a machine with no desktop, AUR packages or AI
+tools. Docker, sshd and chrony (clock sync) run from the first boot, and the
+firewall opens SSH and Home Assistant (8123) to 192.168.0.0/16 and
+10.0.0.0/8 only. Docker publishes the MQTT port itself, past ufw.
+
+The first boot runs `artixy-home-server`: it creates the passwords with the
+home-server folder's `setup.sh` and starts its containers. That folder is
+private and this repo is public, so it is not in here. Put it on your own ISO:
+
+```sh
+HOME_SERVER_DIR=~/home-server ./build.sh
+```
+
+Passwords and the robot simulator, with its floor plan, are left out; the ISO
+still names your rooms, so keep it to yourself. Or use any Artixy ISO and copy the folder to
+`~/home-server` after the install; the setup starts within a minute.
+Leave the disk unencrypted if the server should come back by itself after a
+power cut.
+
 ### Unattended installs
 
 Every question can be answered up front, so the same installer runs in CI:
@@ -205,7 +227,7 @@ Screenshots go to `qemu-out/` and their OCR text is printed. It needs `qemu`,
 `socat`, `tesseract` and `netpbm` (plus OVMF for UEFI, `bsdtar` for serial).
 CI runs all three modes after every build.
 
-`tools/qemu-install-test.sh <iso> <bios|uefi> <hyprland|i3> [encrypt] [outdir] [apps] [extra]`
+`tools/qemu-install-test.sh <iso> <bios|uefi> <hyprland|i3|homeserver> [encrypt] [outdir] [apps] [extra]`
 goes further: it runs `artixy-install --auto` onto a blank 32 GB disk (with the
 installer's output on the VM's serial port), boots the installed disk, types
 the LUKS passphrase if encrypted, and checks from tty2 that the desktop,

@@ -2,7 +2,7 @@
 # Install Artixy from the ISO onto a blank QEMU disk with the unattended
 # installer, then boot the disk and check the installed system.
 #
-# Usage: tools/qemu-install-test.sh <iso> <bios|uefi> <hyprland|i3> [encrypt] [outdir] [apps] [extra]
+# Usage: tools/qemu-install-test.sh <iso> <bios|uefi> <hyprland|i3|homeserver> [encrypt] [outdir] [apps] [extra]
 #
 #   encrypt   yes or no (default no): LUKS2 root, unlocked at boot by typing
 #             the passphrase at the initramfs prompt
@@ -21,7 +21,9 @@
 #   2. artixy-install --auto finishes (ARTIXY-INSTALL-OK on the serial log)
 #   3. the disk boots (after the LUKS passphrase, if encrypted) to a login
 #   4. on tty2: the desktop, XLibre (for i3), yay and Brave are installed,
-#      and the runit services are up
+#      and the runit services are up; for homeserver, that sshd, chrony and
+#      the firewall run, Docker answers, and the setup service waits for its
+#      folder (which is private, so it is not on a CI-built ISO)
 
 set -uo pipefail
 
@@ -143,7 +145,9 @@ sleep 2
 type_line "$pass"
 sleep 5
 pkgs="yay-bin brave-bin"
-if [[ $desktop == i3 ]]; then
+if [[ $desktop == homeserver ]]; then
+    pkgs="docker openssh chrony"
+elif [[ $desktop == i3 ]]; then
     pkgs="i3-wm $pkgs"
 else
     pkgs="hyprland $pkgs"
@@ -193,6 +197,17 @@ if [[ -n $ai && $ai != none ]]; then
     type_line "clear; ${cmd}echo AI-OK"
     sleep 10
     check 'AI-OK' ai
+fi
+
+if [[ $desktop == homeserver ]]; then
+    type_line "clear; ! pacman -Qq hyprland xorg-xinit brave-bin 2>/dev/null | grep -q . && docker info >/dev/null && ssh-keyscan localhost 2>/dev/null | grep -q ssh- && chronyc -n tracking >/dev/null && echo SERVER-OK"
+    sleep 8
+    check 'SERVER-OK' server
+    type_line "clear; sudo ufw status | grep -E '^(22|8123)/tcp .*ALLOW' | wc -l | grep -qx 4 && sudo grep -q 'waiting for the home-server folder' /var/log/artixy-home-server/current && echo SETUP-OK"
+    sleep 2
+    type_line "$pass"
+    sleep 4
+    check 'SETUP-OK' server-setup
 fi
 
 # The full sv status list can wrap and OCR then splits its columns, so the
