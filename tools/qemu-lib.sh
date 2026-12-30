@@ -43,8 +43,12 @@ type_line() {
             "'") k=apostrophe ;;
             '^') k=shift-6 ;;
             '!') k=shift-1 ;;
+            '>') k=shift-dot ;;
+            '(') k=shift-9 ;;
+            ')') k=shift-0 ;;
             [A-Z]) k=shift-${c,,} ;;
-            *) k=$c ;;
+            [a-z0-9]) k=$c ;;
+            *) echo "type_line: no key for '$c'" >&2; k=$c ;;
         esac
         monitor "sendkey $k"
         sleep 0.1
